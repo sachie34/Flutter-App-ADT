@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../models/drill.dart';
 
 class DrillCard extends StatelessWidget {
-  const DrillCard({
-    super.key,
-    required this.drill,
-  });
+  const DrillCard({super.key, required this.drill});
 
   final Drill drill;
 
@@ -21,7 +19,9 @@ class DrillCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Row(
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: <Widget>[
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -40,7 +40,6 @@ class DrillCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
