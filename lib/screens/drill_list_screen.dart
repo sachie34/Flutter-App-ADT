@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import '../data/sample_drills.dart';
+import 'package:provider/provider.dart';
+
+import '../providers/drill_provider.dart';
 import '../widgets/drill_card.dart';
 
 class DrillListScreen extends StatelessWidget {
@@ -7,17 +9,50 @@ class DrillListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final state = context.watch<DrillProvider>();
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('GymBench Drills'),
+      appBar: AppBar(title: const Text('GymBench Exercises')),
+      body: Column(
+        children: [
+          const Padding(
+            padding: EdgeInsets.all(16),
+            child: Text('Exercise data by AscendAPI / ExerciseDB Free V1'),
+          ),
+          Expanded(child: _buildContent(state)),
+        ],
       ),
-      body: ListView.builder(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        itemCount: sampleDrills.length,
-        itemBuilder: (BuildContext context, int index) {
-          return DrillCard(drill: sampleDrills[index]);
-        },
-      ),
+    );
+  }
+
+  Widget _buildContent(DrillProvider state) {
+    if (state.isLoading) {
+      return const Center(
+          child:
+              CircularProgressIndicator(semanticsLabel: 'Loading exercises'));
+    }
+    if (state.error != null) {
+      return Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(state.error!, textAlign: TextAlign.center),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                  onPressed: state.loadDrills, child: const Text('Retry')),
+            ],
+          ),
+        ),
+      );
+    }
+    if (state.drills.isEmpty) {
+      return const Center(child: Text('No exercises available.'));
+    }
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      itemCount: state.drills.length,
+      itemBuilder: (context, index) => DrillCard(drill: state.drills[index]),
     );
   }
 }
