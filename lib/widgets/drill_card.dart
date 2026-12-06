@@ -33,7 +33,7 @@ class DrillCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    drill.drillNumberLabel,
+                    drill.targetMusclesLabel,
                     style: textTheme.labelMedium?.copyWith(
                       color: colors.onPrimaryContainer,
                       fontWeight: FontWeight.w700,
@@ -50,7 +50,7 @@ class DrillCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    drill.routineTrackLabel,
+                    drill.equipmentLabel,
                     style: textTheme.labelMedium?.copyWith(
                       color: colors.onSecondaryContainer,
                       fontWeight: FontWeight.w600,
