@@ -1,17 +1,62 @@
 class Drill {
   const Drill({
     required this.id,
-    required this.userId,
     required this.title,
-    required this.body,
+    required this.instructions,
+    this.targetMuscles = const [],
+    this.secondaryMuscles = const [],
+    this.bodyParts = const [],
+    this.equipments = const [],
+    this.gifUrl,
   });
 
-  final int id;
-  final int userId;
+  factory Drill.fromJson(Map<String, dynamic> json) {
+    final id = json['exerciseId'];
+    final name = json['name'];
+    final gifUrl = json['gifUrl'];
+    if (id is! String ||
+        id.trim().isEmpty ||
+        name is! String ||
+        name.trim().isEmpty ||
+        (gifUrl != null && gifUrl is! String)) {
+      throw const FormatException('Invalid exercise data.');
+    }
+    List<String> strings(String key) {
+      final value = json[key];
+      if (value is! List || value.any((item) => item is! String)) {
+        throw FormatException('Invalid exercise field: $key');
+      }
+      return List<String>.unmodifiable(value.cast<String>());
+    }
+
+    return Drill(
+      id: id,
+      title: name,
+      instructions: strings('instructions'),
+      targetMuscles: strings('targetMuscles'),
+      secondaryMuscles: strings('secondaryMuscles'),
+      bodyParts: strings('bodyParts'),
+      equipments: strings('equipments'),
+      gifUrl: gifUrl as String?,
+    );
+  }
+
+  final String id;
   final String title;
-  final String body;
+  final List<String> instructions;
+  final List<String> targetMuscles;
+  final List<String> secondaryMuscles;
+  final List<String> bodyParts;
+  final List<String> equipments;
+  final String? gifUrl;
 
-  String get drillNumberLabel => 'Drill #$id';
+  String get body => instructions.join('\n');
+  String get targetMusclesLabel =>
+      targetMuscles.isEmpty ? 'Muscle not specified' : targetMuscles.join(', ');
+  String get equipmentLabel =>
+      equipments.isEmpty ? 'Equipment not specified' : equipments.join(', ');
 
-  String get routineTrackLabel => 'Routine Track $userId';
+  // Keep the Day 1 card compatible until the exercise card is integrated.
+  String get drillNumberLabel => targetMusclesLabel;
+  String get routineTrackLabel => equipmentLabel;
 }
