@@ -41,6 +41,17 @@ class Drill {
     );
   }
 
+  Map<String, dynamic> toJson() => {
+        'exerciseId': id,
+        'name': title,
+        'instructions': instructions,
+        'targetMuscles': targetMuscles,
+        'secondaryMuscles': secondaryMuscles,
+        'bodyParts': bodyParts,
+        'equipments': equipments,
+        'gifUrl': gifUrl,
+      };
+
   final String id;
   final String title;
   final List<String> instructions;
