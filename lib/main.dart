@@ -7,6 +7,7 @@ import 'services/favorites_repository.dart';
 
 import 'providers/drill_provider.dart';
 import 'services/drill_repository.dart';
+import 'services/drill_cache.dart';
 import 'screens/drill_list_screen.dart';
 
 Future<void> main() async {
@@ -14,7 +15,11 @@ Future<void> main() async {
   try {
     await Hive.initFlutter();
     final box = await Hive.openBox<String>(FavoritesRepository.boxName);
-    runApp(GymBenchApp(favoritesRepository: FavoritesRepository(box)));
+    final cacheBox = await Hive.openBox<String>(DrillCache.boxName);
+    runApp(GymBenchApp(
+      favoritesRepository: FavoritesRepository(box),
+      repository: DrillRepository(cache: DrillCache(cacheBox)),
+    ));
   } catch (_) {
     runApp(MaterialApp(
         home: Scaffold(
