@@ -20,11 +20,12 @@ void main() {
     provider.addListener(() => states.add(provider.isLoading));
     final loading = provider.loadDrills();
     expect(provider.isLoading, isTrue);
-    await provider.loadDrills();
+    final duplicate = provider.loadDrills();
     pending.complete(http.Response(
         '{"success":true,"data":[{"exerciseId":"1","name":"Post","instructions":["Body"],"targetMuscles":["pectorals"],"secondaryMuscles":["triceps"],"bodyParts":["chest"],"equipments":["barbell"],"gifUrl":"https://static.exercisedb.dev/media/example.gif"}]}',
         200));
     await loading;
+    await duplicate;
     expect(calls, 1);
     expect(states, [true, false]);
     expect(provider.drills.single.title, 'Post');
