@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../providers/drill_provider.dart';
 import '../widgets/drill_card.dart';
+import 'drill_detail_screen.dart';
+import 'favorites_screen.dart';
 
 class DrillListScreen extends StatelessWidget {
   const DrillListScreen({super.key});
@@ -11,7 +13,13 @@ class DrillListScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<DrillProvider>();
     return Scaffold(
-      appBar: AppBar(title: const Text('GymBench Exercises')),
+      appBar: AppBar(title: const Text('GymBench Exercises'), actions: [
+        IconButton(
+            tooltip: 'Favorites',
+            icon: const Icon(Icons.favorite),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => const FavoritesScreen()))),
+      ]),
       body: Column(
         children: [
           const Padding(
@@ -52,7 +60,10 @@ class DrillListScreen extends StatelessWidget {
     return ListView.builder(
       padding: const EdgeInsets.symmetric(vertical: 8),
       itemCount: state.drills.length,
-      itemBuilder: (context, index) => DrillCard(drill: state.drills[index]),
+      itemBuilder: (context, index) => DrillCard(
+          drill: state.drills[index],
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => DrillDetailScreen(drill: state.drills[index])))),
     );
   }
 }
