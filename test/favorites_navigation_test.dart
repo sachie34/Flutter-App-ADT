@@ -46,7 +46,7 @@ void main() {
               200))),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Bench press'));
+    await tester.tap(find.text('Bench Press'));
     await tester.pumpAndSettle();
     expect(find.text('Exercise Details'), findsOneWidget);
     await tester.tap(find.text('Add to favorites'));
@@ -55,13 +55,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Favorites'));
     await tester.pumpAndSettle();
-    expect(find.text('Bench press'), findsOneWidget);
-    await tester.tap(find.text('Bench press'));
+    expect(find.text('Bench Press'), findsOneWidget);
+    await tester.tap(find.text('Bench Press'));
     await tester.pumpAndSettle();
     expect(find.text('Remove from favorites'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Remove from favorites'));
+    await tester.tap(find.byTooltip('Remove Bench Press from favorites'));
     await tester.pumpAndSettle();
     expect(
         find.text(
@@ -83,7 +83,7 @@ void main() {
     expect(find.text('Retry'), findsOneWidget);
     await tester.tap(find.byTooltip('Favorites'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Bench press'));
+    await tester.tap(find.text('Bench Press'));
     await tester.pumpAndSettle();
     expect(find.text('Press.'), findsOneWidget);
   });
