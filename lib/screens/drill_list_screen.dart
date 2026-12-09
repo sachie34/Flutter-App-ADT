@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../models/drill.dart';
 import '../providers/drill_provider.dart';
+import '../providers/favorites_provider.dart';
 import '../widgets/drill_card.dart';
+import '../widgets/favorite_button.dart';
 import '../widgets/offline_banner.dart';
 import 'drill_detail_screen.dart';
 import 'favorites_screen.dart';
@@ -29,6 +31,8 @@ class _DrillListScreenState extends State<DrillListScreen> {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<DrillProvider>();
+    final favorites = context.watch<FavoritesProvider>();
+    final favoriteCount = favorites.favorites.length;
     final muscles =
         _availableValues(state.drills, (drill) => drill.targetMuscles);
     final equipment =
@@ -57,7 +61,11 @@ class _DrillListScreenState extends State<DrillListScreen> {
         actions: [
           IconButton(
             tooltip: 'Favorites',
-            icon: const Icon(Icons.favorite_border_rounded),
+            icon: Badge(
+              isLabelVisible: favoriteCount > 0,
+              label: Text(favoriteCount > 99 ? '99+' : '$favoriteCount'),
+              child: const Icon(Icons.favorite_border_rounded),
+            ),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => const FavoritesScreen(),
@@ -74,8 +82,9 @@ class _DrillListScreenState extends State<DrillListScreen> {
             )
           : LayoutBuilder(
               builder: (context, constraints) {
-                final horizontalInset = constraints.maxWidth > 960
-                    ? (constraints.maxWidth - 920) / 2
+                // Keep the content centered at a comfortable reading width on desktop.
+                final horizontalInset = constraints.maxWidth > 640
+                    ? (constraints.maxWidth - 600) / 2
                     : 20.0;
                 final listInset =
                     horizontalInset > 20 ? horizontalInset - 20 : 0.0;
@@ -85,16 +94,17 @@ class _DrillListScreenState extends State<DrillListScreen> {
                   child: CustomScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     slivers: [
-                      // Reuse the provider's cache state; loading and cache behavior stay unchanged.
-                      if (state.isFromCache)
-                        SliverToBoxAdapter(
-                          child: Center(
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 920),
-                              child: OfflineBanner(savedAt: state.savedAt),
+                      // Keep the banner mounted so its visibility can animate with cache state.
+                      SliverToBoxAdapter(
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 600),
+                            child: OfflineBanner(
+                              isOffline: state.isFromCache,
                             ),
                           ),
                         ),
+                      ),
                       SliverToBoxAdapter(
                         child: Padding(
                           padding: EdgeInsets.fromLTRB(
@@ -153,7 +163,8 @@ class _DrillListScreenState extends State<DrillListScreen> {
                           child: _buildMessage(
                             context,
                             icon: Icons.filter_alt_off_rounded,
-                            title: 'No matching exercises',
+                            // Keep no-results feedback clear for search and filters alike.
+                            title: 'No exercises match your search',
                             subtitle:
                                 'Try another search or clear the filters.',
                             action: TextButton(
@@ -188,13 +199,12 @@ class _DrillListScreenState extends State<DrillListScreen> {
                                 final drill = visibleDrills[index];
                                 return DrillCard(
                                   drill: drill,
+                                  // Keep favorite toggling available without opening details.
+                                  trailing: FavoriteButton(drill: drill),
                                   onTap: () => Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => DrillDetailScreen(
-                                        drill: drill,
-                                        isOffline: state.isFromCache,
-                                        savedAt: state.savedAt,
-                                      ),
+                                    buildDrillDetailRoute(
+                                      drill: drill,
+                                      isOffline: state.isFromCache,
                                     ),
                                   ),
                                 );
@@ -234,10 +244,10 @@ class _DrillListScreenState extends State<DrillListScreen> {
   Widget _buildHeader(BuildContext context, int exerciseCount) {
     final colors = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.all(22),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: colors.outline.withValues(alpha: 0.35)),
       ),
       child: Column(
@@ -247,46 +257,51 @@ class _DrillListScreenState extends State<DrillListScreen> {
             children: [
               Icon(Icons.bolt_rounded, size: 18, color: colors.primary),
               const SizedBox(width: 6),
-              Text(
-                'YOUR TRAINING LIBRARY',
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: colors.primary,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.2,
-                    ),
+              Expanded(
+                child: Text(
+                  'YOUR TRAINING LIBRARY',
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: colors.primary,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.2,
+                      ),
+                ),
               ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Text(
-            'Make every rep\ncount.',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  height: 1.05,
-                ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            'Explore movements, learn the form, and build a stronger routine.',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: colors.onSurfaceVariant,
-                  height: 1.45,
-                ),
-          ),
-          const SizedBox(height: 18),
-          Row(
-            children: [
               Icon(Icons.fitness_center_rounded,
-                  size: 17, color: colors.secondary),
-              const SizedBox(width: 8),
+                  size: 16, color: colors.secondary),
+              const SizedBox(width: 6),
               Text(
                 '$exerciseCount ${exerciseCount == 1 ? 'exercise' : 'exercises'}',
                 style: Theme.of(context)
                     .textTheme
-                    .labelLarge
+                    .labelMedium
                     ?.copyWith(fontWeight: FontWeight.w700),
               ),
             ],
+          ),
+          const SizedBox(height: 10),
+          // Scale the one-line headline down on narrow phones instead of wrapping awkwardly.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'Make every rep count.',
+              maxLines: 1,
+              softWrap: false,
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Explore movements, learn the form, and build a stronger routine.',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: colors.onSurfaceVariant,
+                  height: 1.35,
+                ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
@@ -337,66 +352,76 @@ class _DrillListScreenState extends State<DrillListScreen> {
           ),
         ),
         const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: _buildDropdown(
-                context,
-                label: 'Muscle',
-                allLabel: 'All muscles',
-                value: selectedMuscle ?? '',
-                options: muscles,
-                onChanged: (value) => setState(
-                    () => _selectedMuscle = value.isEmpty ? null : value),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _buildDropdown(
-                context,
-                label: 'Equipment',
-                allLabel: 'All equipment',
-                value: selectedEquipment ?? '',
-                options: equipment,
-                onChanged: (value) => setState(
-                    () => _selectedEquipment = value.isEmpty ? null : value),
-              ),
-            ),
-          ],
+        // Horizontal chips make filter choices visible and quick to reach.
+        _buildFilterChips(
+          context,
+          heading: 'Muscle',
+          options: muscles,
+          selected: selectedMuscle,
+          onSelected: (value) => setState(() => _selectedMuscle = value),
+        ),
+        const SizedBox(height: 4),
+        _buildFilterChips(
+          context,
+          heading: 'Equipment',
+          options: equipment,
+          selected: selectedEquipment,
+          onSelected: (value) => setState(() => _selectedEquipment = value),
         ),
       ],
     );
   }
 
-  Widget _buildDropdown(
+  Widget _buildFilterChips(
     BuildContext context, {
-    required String label,
-    required String allLabel,
-    required String value,
+    required String heading,
     required List<String> options,
-    required ValueChanged<String> onChanged,
+    required String? selected,
+    required ValueChanged<String?> onSelected,
   }) {
-    return DropdownButtonFormField<String>(
-      initialValue: value,
-      isExpanded: true,
-      decoration: InputDecoration(
-        labelText: label,
-        filled: true,
-        fillColor: Theme.of(context).colorScheme.surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-      ),
-      items: [
-        DropdownMenuItem(value: '', child: Text(allLabel)),
-        for (final option in options)
-          DropdownMenuItem(
-            value: option,
-            child: Text(option, overflow: TextOverflow.ellipsis),
+    return SizedBox(
+      height: 44,
+      child: Row(
+        children: [
+          SizedBox(
+            width: 72,
+            child: Text(
+              heading.toUpperCase(),
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.6,
+                  ),
+            ),
           ),
-      ],
-      onChanged: (next) {
-        if (next != null) onChanged(next);
-      },
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  FilterChip(
+                    label: const Text('All'),
+                    selected: selected == null,
+                    showCheckmark: false,
+                    onSelected: (_) => onSelected(null),
+                  ),
+                  for (final option in options)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 6),
+                      child: FilterChip(
+                        label: Text(option),
+                        selected: selected == option,
+                        showCheckmark: false,
+                        onSelected: (isSelected) =>
+                            onSelected(isSelected ? option : null),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
