@@ -82,10 +82,12 @@ class _DrillListScreenState extends State<DrillListScreen> {
             )
           : LayoutBuilder(
               builder: (context, constraints) {
-                // Keep the content centered at a comfortable reading width on desktop.
-                final horizontalInset = constraints.maxWidth > 640
-                    ? (constraints.maxWidth - 600) / 2
-                    : 20.0;
+                // Let the list grow on wide tabs while capping desktop line length.
+                const maxContentWidth = 960.0;
+                final horizontalInset =
+                    constraints.maxWidth > maxContentWidth + 40
+                        ? (constraints.maxWidth - maxContentWidth) / 2
+                        : 20.0;
                 final listInset =
                     horizontalInset > 20 ? horizontalInset - 20 : 0.0;
 
@@ -98,7 +100,8 @@ class _DrillListScreenState extends State<DrillListScreen> {
                       SliverToBoxAdapter(
                         child: Center(
                           child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 600),
+                            constraints:
+                                const BoxConstraints(maxWidth: maxContentWidth),
                             child: OfflineBanner(
                               isOffline: state.isFromCache,
                             ),
