@@ -13,11 +13,6 @@ dependencies:
   provider: ^6.1.2
   hive: ^2.2.3
   hive_flutter: ^1.1.0
-
-  ui: any
-  web_test_fonts: any
-  web_locale_keymap: any
-  material_ui: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
