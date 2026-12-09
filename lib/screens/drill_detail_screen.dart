@@ -45,8 +45,8 @@ class DrillDetailScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Exercise Details')),
       body: Center(
         child: ConstrainedBox(
-          // Keep long detail content readable on large displays.
-          constraints: const BoxConstraints(maxWidth: 600),
+          // Use available tab width while preventing unbounded desktop content.
+          constraints: const BoxConstraints(maxWidth: 960),
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [
