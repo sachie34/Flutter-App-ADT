@@ -34,13 +34,14 @@ void main() {
         child: const MaterialApp(home: DrillListScreen()),
       ));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Offline / cached data'), findsOneWidget);
+      expect(
+          find.textContaining('Offline - showing saved data'), findsOneWidget);
       expect(find.textContaining('Saved:'), findsOneWidget);
       await tester.drag(find.byType(CustomScrollView), const Offset(0, 400));
       await tester.pumpAndSettle();
       expect(repository.calls, 2);
-      expect(find.text('Bench press'), findsOneWidget);
-      expect(find.textContaining('Offline / cached data'), findsNothing);
+      expect(find.text('Bench Press'), findsOneWidget);
+      expect(find.textContaining('Offline - showing saved data'), findsNothing);
     });
   }
   testWidgets('Refresh keeps cards visible and a failure shows warning',
@@ -60,13 +61,13 @@ void main() {
         tester.element(find.byType(DrillListScreen)).read<DrillProvider>();
     final refresh = provider.loadDrills();
     await tester.pump();
-    expect(find.text('Bench press'), findsOneWidget);
+    expect(find.text('Bench Press'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
     pending
         .completeError(const DrillRepositoryException('Server unavailable.'));
     await refresh;
     await tester.pumpAndSettle();
-    expect(find.text('Bench press'), findsOneWidget);
+    expect(find.text('Bench Press'), findsOneWidget);
     expect(find.textContaining('Showing previously loaded'), findsOneWidget);
   });
   testWidgets('Initial error can recover via pull-to-refresh', (tester) async {
@@ -84,6 +85,6 @@ void main() {
     await tester.drag(find.byType(CustomScrollView), const Offset(0, 400));
     await tester.pumpAndSettle();
     expect(repository.calls, 2);
-    expect(find.text('Bench press'), findsOneWidget);
+    expect(find.text('Bench Press'), findsOneWidget);
   });
 }
