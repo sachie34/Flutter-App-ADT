@@ -28,7 +28,7 @@ void main() {
   const drill = Drill(
       id: '1',
       title: 'Bench press',
-      instructions: ['Set up.', 'Press.'],
+      instructions: ['Step:1 Set up.', 'Step:2 Press.'],
       targetMuscles: ['pectorals'],
       secondaryMuscles: ['triceps'],
       bodyParts: ['chest'],
@@ -41,6 +41,7 @@ void main() {
       create: (_) => FavoritesProvider(repository: repository),
       child: const MaterialApp(home: DrillDetailScreen(drill: drill)),
     ));
+    expect(find.textContaining('Offline - showing saved data'), findsNothing);
     expect(find.text('Target muscles: pectorals'), findsOneWidget);
     expect(find.text('Secondary muscles: triceps'), findsOneWidget);
     expect(find.text('Body parts: chest'), findsOneWidget);
@@ -61,6 +62,7 @@ void main() {
       create: (_) => FavoritesProvider(repository: repository),
       child: const MaterialApp(home: DrillDetailScreen(drill: drill)),
     ));
+    expect(find.textContaining('Offline - showing saved data'), findsNothing);
     await tester.tap(find.text('Add to favorites'));
     await tester.pumpAndSettle();
     expect(find.text('Could not save favorites. Please try again.'),
@@ -70,5 +72,17 @@ void main() {
     await tester.tap(find.text('Add to favorites'));
     await tester.pumpAndSettle();
     expect(repository.saved.containsKey('1'), isTrue);
+  });
+
+  testWidgets('Cached exercise details show the offline banner',
+      (tester) async {
+    await tester.pumpWidget(ChangeNotifierProvider(
+      create: (_) => FavoritesProvider(repository: MemoryFavorites()),
+      child: const MaterialApp(
+        home: DrillDetailScreen(drill: drill, isOffline: true),
+      ),
+    ));
+
+    expect(find.textContaining('Offline - showing saved data'), findsOneWidget);
   });
 }
