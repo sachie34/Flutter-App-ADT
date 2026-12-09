@@ -6,6 +6,7 @@ import 'package:gym_bench/main.dart';
 import 'package:gym_bench/models/drill.dart';
 import 'package:gym_bench/services/drill_repository.dart';
 import 'package:gym_bench/services/favorites_repository.dart';
+import 'package:gym_bench/widgets/drill_card.dart';
 
 class MemoryFavorites implements FavoritesRepository {
   @override
@@ -21,6 +22,12 @@ class MemoryFavorites implements FavoritesRepository {
 void main() {
   testWidgets('GymBench displays loaded exercises',
       (WidgetTester tester) async {
+    // Simulate a wide browser tab to guard against a narrow fixed-width layout.
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     final repository = DrillRepository(
       client: MockClient((request) async {
         expect(request.url, DrillRepository.endpoint);
@@ -43,6 +50,10 @@ void main() {
     expect(find.text('Make every rep count.'), findsOneWidget);
     expect(find.text('Bench Press'), findsOneWidget);
     expect(find.text('Press the bar upward'), findsOneWidget);
+    expect(
+      tester.getSize(find.byType(DrillCard).first).width,
+      greaterThan(900),
+    );
 
     await tester.enterText(find.byType(TextField), 'squat');
     await tester.pumpAndSettle();
