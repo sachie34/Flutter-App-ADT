@@ -3,7 +3,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:gym_bench/main.dart';
+import 'package:gym_bench/models/drill.dart';
 import 'package:gym_bench/services/drill_repository.dart';
+import 'package:gym_bench/services/favorites_repository.dart';
+
+class MemoryFavorites implements FavoritesRepository {
+  @override
+  List<Drill> loadFavorites() => [];
+
+  @override
+  Future<void> save(Drill drill) async {}
+
+  @override
+  Future<void> remove(String id) async {}
+}
 
 void main() {
   testWidgets('GymBench displays loaded exercises',
@@ -18,11 +31,16 @@ void main() {
       }),
     );
 
-    await tester.pumpWidget(GymBenchApp(repository: repository));
+    await tester.pumpWidget(
+      GymBenchApp(
+        repository: repository,
+        favoritesRepository: MemoryFavorites(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('GymBench Exercises'), findsOneWidget);
-    expect(find.text('Make every rep\ncount.'), findsOneWidget);
+    expect(find.text('Make every rep count.'), findsOneWidget);
     expect(find.text('Bench Press'), findsOneWidget);
     expect(find.text('Press the bar upward'), findsOneWidget);
 
@@ -33,12 +51,17 @@ void main() {
 
     await tester.enterText(find.byType(TextField), '');
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(DropdownButtonFormField<String>).first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('quadriceps').last);
+    await tester.tap(find.widgetWithText(FilterChip, 'quadriceps'));
     await tester.pumpAndSettle();
     expect(find.text('Showing 1 of 2 exercises'), findsOneWidget);
     expect(find.text('Squat'), findsOneWidget);
+
+    await tester.enterText(
+      find.byType(TextField),
+      'exercise that does not exist',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('No exercises match your search'), findsOneWidget);
     expect(find.textContaining('Step:1'), findsNothing);
   });
 }
