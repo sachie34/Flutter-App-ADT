@@ -14,45 +14,48 @@ class FavoritesScreen extends StatelessWidget {
     final favorites = state.favorites;
     return Scaffold(
       appBar: AppBar(title: const Text('Favorites')),
-      body: favorites.isEmpty
-          ? const Center(
-              child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Text(
-                  'No favorites yet. Open an exercise and tap Add to favorites.',
-                  textAlign: TextAlign.center),
-            ))
-          : ListView.builder(
-              itemCount: favorites.length,
-              itemBuilder: (context, index) {
-                final drill = favorites[index];
-                return Column(
-                  children: [
-                    DrillCard(
-                        drill: drill,
-                        onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                                builder: (_) =>
-                                    DrillDetailScreen(drill: drill)))),
-                    TextButton.icon(
-                      onPressed: state.isSaving(drill.id)
-                          ? null
-                          : () async {
-                              await state.toggleFavorite(drill);
-                              if (context.mounted && state.error != null) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text(state.error!)));
-                              }
-                            },
-                      icon: const Icon(Icons.favorite),
-                      label: Text(state.isSaving(drill.id)
-                          ? 'Saving…'
-                          : 'Remove from favorites'),
-                    ),
-                  ],
-                );
-              },
-            ),
+      body: SafeArea(
+        top: false,
+        child: favorites.isEmpty
+            ? const Center(
+                child: Padding(
+                padding: EdgeInsets.all(24),
+                child: Text(
+                    'No favorites yet. Open an exercise and tap Add to favorites.',
+                    textAlign: TextAlign.center),
+              ))
+            : ListView.builder(
+                itemCount: favorites.length,
+                itemBuilder: (context, index) {
+                  final drill = favorites[index];
+                  return Column(
+                    children: [
+                      DrillCard(
+                          drill: drill,
+                          onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                  builder: (_) =>
+                                      DrillDetailScreen(drill: drill)))),
+                      TextButton.icon(
+                        onPressed: state.isSaving(drill.id)
+                            ? null
+                            : () async {
+                                await state.toggleFavorite(drill);
+                                if (context.mounted && state.error != null) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text(state.error!)));
+                                }
+                              },
+                        icon: const Icon(Icons.favorite),
+                        label: Text(state.isSaving(drill.id)
+                            ? 'Saving…'
+                            : 'Remove from favorites'),
+                      ),
+                    ],
+                  );
+                },
+              ),
+      ),
     );
   }
 }
