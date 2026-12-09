@@ -10,12 +10,10 @@ class DrillDetailScreen extends StatelessWidget {
     super.key,
     required this.drill,
     this.isOffline = false,
-    this.savedAt,
   });
 
   final Drill drill;
   final bool isOffline;
-  final DateTime? savedAt;
 
   @override
   Widget build(BuildContext context) {
@@ -47,14 +45,16 @@ class DrillDetailScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Exercise Details')),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 920),
+          // Keep long detail content readable on large displays.
+          constraints: const BoxConstraints(maxWidth: 600),
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [
-              // Keep detail pages clear about cache-backed exercise data.
-              if (isOffline) OfflineBanner(savedAt: savedAt),
+              // Detail pages receive the same cache state as their source screen.
+              OfflineBanner(isOffline: isOffline),
+              // Use the target muscle as the detail eyebrow instead of repeating the app-bar title.
               Text(
-                'EXERCISE DETAILS',
+                drill.targetMusclesLabel.toUpperCase(),
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
                       fontWeight: FontWeight.w800,
@@ -243,4 +243,36 @@ class _DetailRow extends StatelessWidget {
       ],
     );
   }
+}
+
+// Keep list and favorites navigation motion consistent and brief.
+PageRoute<void> buildDrillDetailRoute({
+  required Drill drill,
+  required bool isOffline,
+}) {
+  return PageRouteBuilder<void>(
+    transitionDuration: const Duration(milliseconds: 220),
+    reverseTransitionDuration: const Duration(milliseconds: 180),
+    pageBuilder: (context, animation, secondaryAnimation) => DrillDetailScreen(
+      drill: drill,
+      isOffline: isOffline,
+    ),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.03),
+            end: Offset.zero,
+          ).animate(curved),
+          child: child,
+        ),
+      );
+    },
+  );
 }
