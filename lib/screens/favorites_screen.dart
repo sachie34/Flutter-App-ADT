@@ -22,7 +22,7 @@ class FavoritesScreen extends StatelessWidget {
         children: [
           Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 600),
+              constraints: const BoxConstraints(maxWidth: 960),
               // Favorites use the same cache status as the exercise list.
               child: OfflineBanner(isOffline: drills.isFromCache),
             ),
@@ -30,8 +30,8 @@ class FavoritesScreen extends StatelessWidget {
           Expanded(
             child: Center(
               child: ConstrainedBox(
-                // Match the reading width used by the exercise and detail screens.
-                constraints: const BoxConstraints(maxWidth: 600),
+                // Use the same responsive desktop width as the exercise list.
+                constraints: const BoxConstraints(maxWidth: 960),
                 child: favorites.isEmpty
                     ? Center(
                         child: ConstrainedBox(
