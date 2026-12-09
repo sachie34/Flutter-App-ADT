@@ -41,7 +41,9 @@ void main() {
       create: (_) => FavoritesProvider(repository: repository),
       child: const MaterialApp(home: DrillDetailScreen(drill: drill)),
     ));
-    expect(find.textContaining('Offline - showing saved data'), findsNothing);
+    expect(find.text("You're offline"), findsNothing);
+    expect(find.text('PECTORALS'), findsOneWidget);
+    expect(find.text('EXERCISE DETAILS'), findsNothing);
     expect(find.text('Target muscles: pectorals'), findsOneWidget);
     expect(find.text('Secondary muscles: triceps'), findsOneWidget);
     expect(find.text('Body parts: chest'), findsOneWidget);
@@ -62,7 +64,7 @@ void main() {
       create: (_) => FavoritesProvider(repository: repository),
       child: const MaterialApp(home: DrillDetailScreen(drill: drill)),
     ));
-    expect(find.textContaining('Offline - showing saved data'), findsNothing);
+    expect(find.text("You're offline"), findsNothing);
     await tester.tap(find.text('Add to favorites'));
     await tester.pumpAndSettle();
     expect(find.text('Could not save favorites. Please try again.'),
@@ -83,6 +85,6 @@ void main() {
       ),
     ));
 
-    expect(find.textContaining('Offline - showing saved data'), findsOneWidget);
+    expect(find.text("You're offline"), findsOneWidget);
   });
 }
