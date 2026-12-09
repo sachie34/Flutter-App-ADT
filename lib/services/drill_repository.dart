@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../models/drill.dart';
+import '../models/drill_result.dart';
+import 'drill_cache.dart';
 
 class DrillRepositoryException implements Exception {
   const DrillRepositoryException(this.message);
@@ -15,15 +17,50 @@ class DrillRepositoryException implements Exception {
 
 class DrillRepository {
   DrillRepository(
-      {http.Client? client, this.timeout = const Duration(seconds: 10)})
-      : _client = client;
+      {http.Client? client,
+      DrillCache? cache,
+      DateTime Function()? now,
+      this.timeout = const Duration(seconds: 10)})
+      : _client = client,
+        _cache = cache,
+        _now = now ?? DateTime.now;
 
   final http.Client? _client;
   final Duration timeout;
+  final DrillCache? _cache;
+  final DateTime Function() _now;
   static final Uri endpoint =
       Uri.parse('https://oss.exercisedb.dev/api/v1/exercises?limit=20');
 
-  Future<List<Drill>> fetchDrills() async {
+  // Preserve the list-only interface for existing callers.
+  Future<List<Drill>> fetchDrills() async => (await fetchResult()).drills;
+
+  Future<DrillResult> fetchResult() async {
+    late final List<Drill> drills;
+    try {
+      drills = await _fetchRemote();
+    } on DrillRepositoryException catch (error) {
+      final cached = _cache?.read();
+      if (cached == null) rethrow;
+      return DrillResult(
+          drills: cached.drills,
+          isFromCache: true,
+          savedAt: cached.savedAt,
+          warning: error.message);
+    }
+    if (_cache == null) return DrillResult(drills: drills);
+    final savedAt = _now().toUtc();
+    try {
+      await _cache.save(drills, savedAt);
+      return DrillResult(drills: drills, savedAt: savedAt);
+    } catch (_) {
+      return DrillResult(
+          drills: drills,
+          warning: 'Exercises loaded, but could not be saved for offline use.');
+    }
+  }
+
+  Future<List<Drill>> _fetchRemote() async {
     final client = _client ?? http.Client();
     try {
       final response = await client.get(endpoint).timeout(timeout);
