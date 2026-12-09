@@ -6,6 +6,7 @@ class OfflineBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     final date = savedAt?.toLocal();
     final saved = date == null
         ? ''
@@ -14,9 +15,20 @@ class OfflineBanner extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      color: Theme.of(context).colorScheme.secondaryContainer,
-      child: Text('Offline / cached data — showing saved exercises.$saved',
-          semanticsLabel: 'Offline, showing cached exercises.$saved'),
+      color: colors.secondaryContainer,
+      child: Row(
+        children: [
+          Icon(Icons.cloud_off_rounded, color: colors.onSecondaryContainer),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Offline - showing saved data$saved',
+              style: TextStyle(color: colors.onSecondaryContainer),
+              semanticsLabel: 'Offline - showing saved data$saved',
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
