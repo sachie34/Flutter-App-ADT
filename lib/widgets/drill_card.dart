@@ -23,6 +23,7 @@ class DrillCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         side: BorderSide(color: colors.outline.withValues(alpha: 0.35)),
       ),
+      // Clip the InkWell feedback to the card's rounded outline.
       child: InkWell(
         onTap: onTap,
         child: Padding(
