@@ -99,30 +99,24 @@ The current Gradle release configuration uses the development signing key.
 
 ## Screenshots
 
-These are rendered Flutter UI previews at 390 × 844 logical pixels, using a
-captured ExerciseDB response and controlled loading/error/cache states. They
-illustrate the real widgets; they are not evidence of an Android airplane-mode
-test. The offline preview uses a fixed saved timestamp for reproducibility.
+Screenshots of the main screens and representative loading, offline, and error
+states:
 
 | Exercise list | Exercise details |
 | --- | --- |
-| ![Exercise list](screenshots/list.png) | ![Exercise details](screenshots/detail.png) |
+| ![Exercise list](screenshots/exercise_list.png) | ![Exercise details](screenshots/exercise_details.png) |
 
-| Favorites | Offline cached list |
+| Favorites | Loading |
 | --- | --- |
-| ![Favorites](screenshots/favorites.png) | ![Offline cached list](screenshots/offline.png) |
+| ![Favorites](screenshots/favorite_list.png) | ![Loading state](screenshots/loading_state.png) |
 
-| Loading | Error without saved data |
+| Offline exercise list | Offline favorites |
 | --- | --- |
-| ![Loading](screenshots/loading.png) | ![Error](screenshots/error.png) |
+| ![Offline exercise list](screenshots/offlines_state_exerciselist.png) | ![Offline favorites](screenshots/offline_state_favorite.png) |
 
-To regenerate, provide the path to a readable Roboto regular font file:
-
-```sh
-for scene in list detail favorites offline loading error; do
-  flutter test test/capture_screenshots_test.dart --dart-define=CAPTURE_SCREENSHOTS=true --dart-define=SCREENSHOT_SCENE="$scene" --dart-define=SCREENSHOT_FONT=/absolute/path/to/Roboto-Regular.ttf
-done
-```
+| Error without saved exercises |
+| --- |
+| ![Error state](screenshots/error_state.png) |
 
 ## Demo and submission
 
