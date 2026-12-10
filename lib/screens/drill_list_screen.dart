@@ -256,31 +256,75 @@ class _DrillListScreenState extends State<DrillListScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(Icons.bolt_rounded, size: 18, color: colors.primary),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  'YOUR TRAINING LIBRARY',
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: colors.primary,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.2,
-                      ),
-                ),
-              ),
-              Icon(Icons.fitness_center_rounded,
-                  size: 16, color: colors.secondary),
-              const SizedBox(width: 6),
-              Text(
-                '$exerciseCount ${exerciseCount == 1 ? 'exercise' : 'exercises'}',
-                style: Theme.of(context)
-                    .textTheme
-                    .labelMedium
-                    ?.copyWith(fontWeight: FontWeight.w700),
-              ),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final libraryLabel = Row(
+                children: [
+                  Icon(Icons.bolt_rounded, size: 18, color: colors.primary),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'YOUR TRAINING LIBRARY',
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                            color: colors.primary,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.2,
+                          ),
+                    ),
+                  ),
+                ],
+              );
+              final exerciseCountLabel = Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.fitness_center_rounded,
+                      size: 16, color: colors.secondary),
+                  const SizedBox(width: 6),
+                  Text(
+                    '$exerciseCount ${exerciseCount == 1 ? 'exercise' : 'exercises'}',
+                    style: Theme.of(context)
+                        .textTheme
+                        .labelMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                ],
+              );
+
+              if (constraints.maxWidth < 340) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    libraryLabel,
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Icon(Icons.fitness_center_rounded,
+                            size: 16, color: colors.secondary),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            '$exerciseCount ${exerciseCount == 1 ? 'exercise' : 'exercises'}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelMedium
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: libraryLabel),
+                  const SizedBox(width: 8),
+                  exerciseCountLabel,
+                ],
+              );
+            },
           ),
           const SizedBox(height: 10),
           // Scale the one-line headline down on narrow phones instead of wrapping awkwardly.

@@ -13,6 +13,46 @@ class DrillCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ColorScheme colors = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
+    final tags = Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: <Widget>[
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 11,
+            vertical: 6,
+          ),
+          decoration: BoxDecoration(
+            color: colors.primaryContainer,
+            borderRadius: BorderRadius.circular(30),
+          ),
+          child: Text(
+            drill.targetMusclesLabel,
+            style: textTheme.labelMedium?.copyWith(
+              color: colors.onPrimaryContainer,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 11,
+            vertical: 6,
+          ),
+          decoration: BoxDecoration(
+            color: colors.secondary.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(30),
+          ),
+          child: Text(
+            drill.equipmentLabel,
+            style: textTheme.labelMedium?.copyWith(
+              color: colors.secondary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
 
     return Card(
       color: colors.surface,
@@ -31,53 +71,29 @@ class DrillCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Expanded(
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: <Widget>[
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 11,
-                            vertical: 6,
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  if (constraints.maxWidth < 340) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (trailing != null)
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: trailing!,
                           ),
-                          decoration: BoxDecoration(
-                            color: colors.primaryContainer,
-                            borderRadius: BorderRadius.circular(30),
-                          ),
-                          child: Text(
-                            drill.targetMusclesLabel,
-                            style: textTheme.labelMedium?.copyWith(
-                              color: colors.onPrimaryContainer,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 11,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: colors.secondary.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(30),
-                          ),
-                          child: Text(
-                            drill.equipmentLabel,
-                            style: textTheme.labelMedium?.copyWith(
-                              color: colors.secondary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
+                        tags,
                       ],
-                    ),
-                  ),
-                  if (trailing != null) trailing!,
-                ],
+                    );
+                  }
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Expanded(child: tags),
+                      if (trailing != null) trailing!,
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 14),
               Text(
@@ -99,23 +115,42 @@ class DrillCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 14),
-              Row(
-                children: [
-                  Text(
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final label = Text(
                     'VIEW EXERCISE',
                     style: textTheme.labelSmall?.copyWith(
                       color: colors.primary,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.9,
                     ),
-                  ),
-                  const Spacer(),
-                  Icon(
+                  );
+                  final arrow = Icon(
                     Icons.arrow_forward_rounded,
                     size: 18,
                     color: colors.primary,
-                  ),
-                ],
+                  );
+
+                  if (constraints.maxWidth < 340) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        label,
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: arrow,
+                        ),
+                      ],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      label,
+                      const Spacer(),
+                      arrow,
+                    ],
+                  );
+                },
               ),
             ],
           ),
