@@ -61,7 +61,22 @@ class Drill {
   final List<String> equipments;
   final String? gifUrl;
 
-  String get body => instructions.join('\n');
+  String get body => displayInstructions.join('\n');
+  List<String> get displayInstructions => List.unmodifiable(
+        instructions.map(
+          (instruction) => instruction.replaceFirst(
+            RegExp(
+              r'^\s*step\s*[:.]?\s*\d+\s*[:.)-]?\s*',
+              caseSensitive: false,
+            ),
+            '',
+          ),
+        ),
+      );
+  String get displayTitle => title.replaceAllMapped(
+        RegExp(r'\b[a-z]'),
+        (match) => match.group(0)!.toUpperCase(),
+      );
   String get targetMusclesLabel =>
       targetMuscles.isEmpty ? 'Muscle not specified' : targetMuscles.join(', ');
   String get equipmentLabel =>
